@@ -1,29 +1,66 @@
-const users = new Set();
-const downloads = new Map();
+const fs = require('fs');
+const path = require('path');
 
-function addUser(id) {
-    users.add(id);
-}
+const DATA_FILE = path.join(__dirname, 'data.json');
+const usersMap = new Map();
 
-function getUsers() {
-    return users.size;
-}
-
-function addDownload(id) {
-    downloads.set(id, (downloads.get(id) || 0) + 1);
-}
-
-function getDownloads() {
-    let total = 0;
-    for (const count of downloads.values()) {
-        total += count;
+function loadFromDisk() {
+  try {
+    if (!fs.existsSync(DATA_FILE)) return;
+    const raw = fs.readFileSync(DATA_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed.users)) {
+      for (const user of parsed.users) {
+        if (user && user.id) {
+          usersMap.set(Number(user.id), user);
+        }
+      }
     }
-    return total;
+  } catch (err) {
+    console.error('database load warning:', err.message);
+  }
+}
+
+function saveToDisk() {
+  try {
+    const payload = {
+      updatedAt: new Date().toISOString(),
+      users: Array.from(usersMap.values()),
+    };
+    fs.writeFileSync(DATA_FILE, JSON.stringify(payload, null, 2), 'utf8');
+  } catch (_) {
+    // Render muhitida diskka yozish cheklansa ham jarayon to'xtamaydi
+  }
+}
+
+loadFromDisk();
+
+async function addUser(user) {
+  if (!user || !user.id) return;
+  const id = Number(user.id);
+  const existing = usersMap.get(id) || {};
+
+  usersMap.set(id, {
+    id,
+    username: user.username  existing.username  '',
+    firstName: user.firstName  existing.firstName  '',
+    firstSeen: existing.firstSeen || new Date().toISOString(),
+    lastSeen: new Date().toISOString(),
+  });
+
+  saveToDisk();
+}
+
+function getAllUserIds() {
+  return Array.from(usersMap.keys());
+}
+
+function getUsersCount() {
+  return usersMap.size;
 }
 
 module.exports = {
-    addUser,
-    getUsers,
-    addDownload,
-    getDownloads
+  addUser,
+  getAllUserIds,
+  getUsersCount,
 };
