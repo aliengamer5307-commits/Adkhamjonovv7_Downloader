@@ -1,6 +1,7 @@
 module.exports = {
-    BOT_NAME: "Adkhamjonovv7 Downloader",
-    ADMIN_ID: 9291097655,
-    CHANNEL: "",
-    MAX_FILE_SIZE: 50 * 1024 * 1024
+  botToken: process.env.BOT_TOKEN || '',
+  adminId: Number(process.env.ADMIN_ID || 9291097655),
+  port: Number(process.env.PORT || 3000),
+  botName: 'Adkhamjonovv7 Downloader',
+  supportedPlatforms: ['Instagram', 'YouTube', 'TikTok', 'Telegram'],
 };
