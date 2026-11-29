@@ -1,12 +1,15 @@
 {
   "name": "adkhamjonovv7-downloader",
   "version": "1.0.0",
-  "description": "Instagram YouTube Telegram Downloader",
+  "description": "Telegram media downloader bot hosted on Render",
   "main": "Bot.js",
   "scripts": {
     "start": "node Bot.js"
   },
   "dependencies": {
     "node-telegram-bot-api": "^0.66.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }
